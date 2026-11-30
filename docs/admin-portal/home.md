@@ -71,7 +71,7 @@ The RADIUSaaS homepage gives you easy access to frequently used controls and inf
 
 ### Ask AI
 
-Click **Ask AI** (or press **Ctrl+K**) to open the RADIUSaaS assistant. Ask in plain words about authentications, rules, certificates, groups or a setting. The assistant reads the live configuration and logs of your tenant, and shows you which settings an answer came from.
+Click **Ask AI** to open the RADIUSaaS assistant. Ask in plain words about authentications, rules, certificates, groups or a setting. The assistant reads the live configuration and logs of your tenant, and shows you which settings an answer came from.
 
 {% hint style="info" %}
 The assistant is read-only. It can explain and locate configuration, but it cannot change rules, users or certificates. Private keys, shared secrets and key-vault credentials are never included in a prompt.
