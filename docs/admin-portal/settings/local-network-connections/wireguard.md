@@ -22,24 +22,24 @@ You only need the secondary and service address values if the connection runs on
 
 ## Prepare the keys
 
-A WireGuard connection uses one key pair for RADIUSaaS and one for your gateway. Create them on your own system with the WireGuard tools:
+A WireGuard connection uses one key pair for RADIUSaaS and one for your gateway.
+
+* **RADIUSaaS key pair:** click **Generate key pair** in the wizard. The portal fills in the private key and shows the matching public key. You can also enter a private key that you created yourself.
+* **Your gateway's key pair:** create it on your gateway, or on your own system with the WireGuard tools.
 
 ```bash
-wg genkey | tee radiusaas.key | wg pubkey > radiusaas.pub
 wg genkey | tee gateway.key | wg pubkey > gateway.pub
 ```
 
-* `radiusaas.key`: the RADIUSaaS private key. Enter it in the portal.
-* `radiusaas.pub`: the RADIUSaaS public key. It goes on your gateway.
 * `gateway.key`: your gateway's private key. It never leaves the gateway.
 * `gateway.pub`: your gateway's public key. Enter it in the portal.
 
-If the connection runs on several instances, create one RADIUSaaS key pair per instance, for example `radiusaas-main` and `radiusaas-secondary`.
+To create the RADIUSaaS key pair yourself, run `wg genkey | tee radiusaas.key | wg pubkey > radiusaas.pub`. Then enter `radiusaas.key` in the portal and use `radiusaas.pub` on your gateway. On Windows, `wg.exe` from WireGuard for Windows provides the same `genkey` and `pubkey` commands.
 
-On Windows, `wg.exe` from WireGuard for Windows provides the same `genkey` and `pubkey` commands.
+If the connection runs on several instances, use one RADIUSaaS key pair per instance.
 
 {% hint style="warning" %}
-Use a separate key pair for every connection. The portal stores the RADIUSaaS private keys as secrets and never shows them again, and it doesn't display the RADIUSaaS public keys. Keep the `.pub` files for your gateway configuration, and delete the RADIUSaaS `.key` files once you've entered them in the portal.
+Use a separate key pair for every connection. The portal stores the RADIUSaaS private keys as secrets and never shows them again. The RADIUSaaS public key of each instance is shown in the connection details. If you created the RADIUSaaS keys yourself, delete the `.key` files once you've entered them in the portal.
 {% endhint %}
 
 ## Choose how the tunnel is set up
@@ -58,7 +58,7 @@ The connection setup also decides which instance options are available.
 3. **Tunnel**: these are the values for the main instance.
    * **Tunnel address on main**: the RADIUSaaS tunnel address as a `/30` or `/31`, for example `169.254.100.5/30`. It must be unique per connection.
    * **Connection setup**: **The instance dials your gateway** or **Your gateway dials the instance**.
-   * **WireGuard private key on main**: the content of `radiusaas.key`.
+   * **WireGuard private key on main**: click **Generate key pair**, or enter the content of `radiusaas.key`. After you generate the pair, the wizard shows the **Public key** to enter on your gateway.
    * **Listen port on main**: only for **Your gateway dials the instance**. Select one of the fixed UDP ports. It must be unique per connection. The text above the field shows the address to point your gateway at, for example `198.51.100.10:51820`.
    * **MTU**: keep the default of `1420` unless your uplink requires a smaller value.
 4. **Routing**:
@@ -96,7 +96,7 @@ A connection can run on several instances. Your site then holds one tunnel per i
 Tick every instance the connection should run on. The main instance uses the tunnel address and key material from the **Tunnel** step. For every other instance, fill in:
 
 * **Tunnel address on …** (required): this instance's own `/30` or `/31`, for example `169.254.100.9/30`. It must be distinct from the tunnel networks on the other instances, because all tunnels are up at the same time.
-* **WireGuard private key on …**: the content of this instance's RADIUSaaS private key.
+* **WireGuard private key on …**: click **Generate key pair**, or enter this instance's own RADIUSaaS private key.
   * Required when the instances dial your gateway. With the same key on several instances, your gateway would see one peer whose endpoint flips between them on every handshake.
   * Recommended when your gateway dials the instances. With the same key on several instances, your gateway can only hold one of their tunnels at a time.
 * **Listen port on …** (optional, only for **Your gateway dials the instance**): by default the same port as on main.
@@ -124,7 +124,7 @@ Your gateway needs one WireGuard interface per instance, because the same `/32` 
 
 ## Configure your gateway
 
-Set up a WireGuard interface with your gateway's private key and tunnel address, and a peer with the RADIUSaaS public key. Use the tab that matches your connection setup.
+Set up a WireGuard interface with your gateway's private key and tunnel address, and a peer with the RADIUSaaS public key. Take the public key from the connection details (**WireGuard public key**), or use `radiusaas.pub` if you created the key pair yourself. Use the tab that matches your connection setup.
 
 {% tabs %}
 {% tab title="The instance dials your gateway" %}
@@ -136,7 +136,7 @@ ListenPort = 51820
 MTU = 1420
 
 [Peer]
-PublicKey = <content of radiusaas.pub>
+PublicKey = <RADIUSaaS public key>
 AllowedIPs = 169.254.100.5/32
 ```
 
@@ -151,7 +151,7 @@ Address = 169.254.100.6/30
 MTU = 1420
 
 [Peer]
-PublicKey = <content of radiusaas.pub>
+PublicKey = <RADIUSaaS public key>
 AllowedIPs = 169.254.100.5/32
 Endpoint = <listen port address from the connection details>
 PersistentKeepalive = 25
@@ -181,14 +181,14 @@ MTU = 1420
 
 [Peer]
 # main
-PublicKey = <content of radiusaas-main.pub>
+PublicKey = <RADIUSaaS public key of main>
 AllowedIPs = 169.254.100.5/32
 Endpoint = <listen port address of main>
 PersistentKeepalive = 25
 
 [Peer]
 # secondary
-PublicKey = <content of radiusaas-secondary.pub>
+PublicKey = <RADIUSaaS public key of secondary>
 AllowedIPs = 169.254.100.9/32
 Endpoint = <listen port address of secondary>
 PersistentKeepalive = 25
@@ -211,7 +211,7 @@ Table = off
 PostUp = ip route add 169.254.200.1/32 dev %i metric 10
 
 [Peer]
-PublicKey = <content of radiusaas-main.pub>
+PublicKey = <RADIUSaaS public key of main>
 AllowedIPs = 169.254.100.5/32, 169.254.200.1/32
 Endpoint = <listen port address of main>
 PersistentKeepalive = 25
@@ -228,7 +228,7 @@ Table = off
 PostUp = ip route add 169.254.200.1/32 dev %i metric 20
 
 [Peer]
-PublicKey = <content of radiusaas-secondary.pub>
+PublicKey = <RADIUSaaS public key of secondary>
 AllowedIPs = 169.254.100.9/32, 169.254.200.1/32
 Endpoint = <listen port address of secondary>
 PersistentKeepalive = 25
@@ -240,7 +240,7 @@ The interface of a dead tunnel stays up, and so does its route. Your gateway mon
 
 ## Enable and test
 
-1. Under [RADIUS connectivity](./#radius-connectivity), tick the connection and click **Save selection**. The instance only answers on the listen port once the connection is enabled.
+1. Under [RADIUS connectivity](./#radius-connectivity), tick the connection and click **Save**. The instance only answers on the listen port once the connection is enabled.
 2. On your RADIUS clients, add RADIUSaaS as RADIUS server with UDP port `1812` (and `1813` for accounting), connection mode **RADIUS** (not RadSec), and the shared secret from **Connectivity → Server Settings**, section **RADIUS / UDP**. As server address, use:
    * **One instance:** the RADIUSaaS tunnel address, for example `169.254.100.5`.
    * **RADIUS clients fail over themselves:** every instance's tunnel address in your preferred order, for example `169.254.100.5`, then `169.254.100.9`.

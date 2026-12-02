@@ -154,7 +154,7 @@ If the gateway isn't the default gateway of your RADIUS clients, add a route for
 
 ## Enable and test
 
-1. Under [RADIUS connectivity](./#radius-connectivity), tick the connection and click **Save selection**.
+1. Under [RADIUS connectivity](./#radius-connectivity), tick the connection and click **Save**.
 2. On your RADIUS clients, add RADIUSaaS as RADIUS server with UDP port `1812` (and `1813` for accounting), connection mode **RADIUS** (not RadSec), and the shared secret from **Connectivity → Server Settings**, section **RADIUS / UDP**. As server address, use:
    * **One instance:** the RADIUSaaS tunnel address, for example `169.254.100.5`.
    * **RADIUS clients fail over themselves:** every instance's tunnel address in your preferred order, for example `169.254.100.5`, then `169.254.100.9`.

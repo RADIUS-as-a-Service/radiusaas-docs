@@ -30,19 +30,28 @@ The tunnel always ends on a gateway in your network, for example your router or 
 RADIUS/UDP traffic reaches the RADIUS server directly through the connections you select here. If nothing is selected, the gateway is disabled.
 
 1. Tick the connections whose RADIUS clients may reach the RADIUS server.
-2. Click **Save selection**.
+2. Click **Save**.
 
-The badges next to the heading show how many connections are enabled, for example **5/6 Enabled**, and how many of them are down, for example **2 of 5 down**. Each connection shows its status next to its name: **Up**, **Down** or **No monitor data**. In the connection list, a selected connection is marked **RADIUS**.
+The badges next to the heading show how many connections are enabled, for example **6/6 Enabled**, and how many of them are down, for example **3 of 6 down**. Each connection shows its status next to its name: **Up**, **Down** or **No monitor data**. In the connection list, a selected connection is marked **RADIUS**.
 
 {% hint style="warning" %}
 A connection in the selection can't be deleted. Remove it from the selection and save first.
 {% endhint %}
 
+### Public RADIUS endpoint
+
+By default, RADIUS answers on the public address of every instance: RadSec, RADIUS/UDP and RadSec proxies. Switch **Public RADIUS endpoint** off to accept RADIUS only through the connections selected under RADIUS connectivity, then click **Save**.
+
+Before you switch it off, make sure that:
+
+* Every instance has at least one selected connection.
+* No RadSec proxy is in use.
+
 ## Connections
 
 The list shows each connection's type, name and connection ID, the instances it runs on, its endpoint, and its customer subnets. Use the search field to filter the list. Expand a row to see the connection details, for example for a WireGuard connection:
 
-* **Tunnel**: connection ID, slot, connection setup, instances, and per instance the listen port and tunnel address. The WireGuard private key is always masked.
+* **Tunnel**: connection ID, slot, connection setup, instances, and per instance the listen port, the tunnel address and the RADIUSaaS **WireGuard public key**. Enter that public key on your gateway as the public key of this peer.
 * **Routing**: the peer public key, the peer endpoint and the customer subnets.
 
 <figure><img src="../../../.gitbook/assets/lnc-connection-details.png" alt=""><figcaption></figcaption></figure>
